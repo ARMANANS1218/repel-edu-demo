@@ -356,6 +356,14 @@ export async function customFetch<T = unknown>(
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+  } else {
+    // If not configured via module, fallback to local storage
+    if (typeof localStorage !== "undefined" && !headers.has("authorization")) {
+      const token = localStorage.getItem("edusphere_token");
+      if (token) {
+        headers.set("authorization", `Bearer ${token}`);
+      }
+    }
   }
 
   const requestInfo = { method, url: resolveUrl(input) };

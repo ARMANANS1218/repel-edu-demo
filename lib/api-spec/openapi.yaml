@@ -1,22 +1,45 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduSphere ERP API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: tenants
+    description: Super Admin - Tenant management
+  - name: plans
+    description: Subscription plans
+  - name: users
+    description: User management
+  - name: students
+    description: Student management
+  - name: teachers
+    description: Teacher management
+  - name: classes
+    description: Classes and sections
+  - name: attendance
+    description: Attendance tracking
+  - name: exams
+    description: Examination management
+  - name: fees
+    description: Fee management
+  - name: announcements
+    description: Announcements and communications
+  - name: dashboard
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +47,1148 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── TENANTS (Super Admin) ───────────────────────────────────────────────────
+  /tenants:
+    get:
+      operationId: listTenants
+      tags: [tenants]
+      summary: List all tenants
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, suspended, trial, cancelled]
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of tenants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantList"
+    post:
+      operationId: createTenant
+      tags: [tenants]
+      summary: Create tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantInput"
+      responses:
+        "201":
+          description: Tenant created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  /tenants/{id}:
+    get:
+      operationId: getTenant
+      tags: [tenants]
+      summary: Get tenant by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+    patch:
+      operationId: updateTenant
+      tags: [tenants]
+      summary: Update tenant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantUpdate"
+      responses:
+        "200":
+          description: Updated tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+    delete:
+      operationId: deleteTenant
+      tags: [tenants]
+      summary: Delete tenant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tenants/{id}/suspend:
+    patch:
+      operationId: suspendTenant
+      tags: [tenants]
+      summary: Suspend tenant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tenant suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  /tenants/{id}/activate:
+    patch:
+      operationId: activateTenant
+      tags: [tenants]
+      summary: Activate tenant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tenant activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  # ─── SUPER ADMIN DASHBOARD ───────────────────────────────────────────────────
+  /super-admin/stats:
+    get:
+      operationId: getSuperAdminStats
+      tags: [dashboard]
+      summary: Super admin global stats
+      responses:
+        "200":
+          description: Global platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuperAdminStats"
+
+  /super-admin/revenue:
+    get:
+      operationId: getSuperAdminRevenue
+      tags: [dashboard]
+      summary: Revenue analytics
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevenueData"
+
+  # ─── SUBSCRIPTION PLANS ─────────────────────────────────────────────────────
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubscriptionPlan"
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create subscription plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "201":
+          description: Plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionPlan"
+
+  /plans/{id}:
+    patch:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update subscription plan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanUpdate"
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionPlan"
+
+  # ─── USERS ──────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users for current tenant
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── STUDENTS ────────────────────────────────────────────────────────────────
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List students
+      parameters:
+        - in: query
+          name: classId
+          schema:
+            type: integer
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, inactive, alumni, transferred]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentList"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Enroll a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Student enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete student
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /students/stats:
+    get:
+      operationId: getStudentStats
+      tags: [students]
+      summary: Student statistics summary
+      responses:
+        "200":
+          description: Student stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentStats"
+
+  # ─── TEACHERS ────────────────────────────────────────────────────────────────
+  /teachers:
+    get:
+      operationId: listTeachers
+      tags: [teachers]
+      summary: List teachers
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: subject
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, inactive, on_leave]
+      responses:
+        "200":
+          description: List of teachers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Teacher"
+    post:
+      operationId: createTeacher
+      tags: [teachers]
+      summary: Add a teacher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeacherInput"
+      responses:
+        "201":
+          description: Teacher created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Teacher"
+
+  /teachers/{id}:
+    get:
+      operationId: getTeacher
+      tags: [teachers]
+      summary: Get teacher by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Teacher"
+    patch:
+      operationId: updateTeacher
+      tags: [teachers]
+      summary: Update teacher
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeacherUpdate"
+      responses:
+        "200":
+          description: Updated teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Teacher"
+    delete:
+      operationId: deleteTeacher
+      tags: [teachers]
+      summary: Delete teacher
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── CLASSES ────────────────────────────────────────────────────────────────
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List classes
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Class"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassInput"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get class by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    patch:
+      operationId: updateClass
+      tags: [classes]
+      summary: Update class
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassUpdate"
+      responses:
+        "200":
+          description: Updated class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    delete:
+      operationId: deleteClass
+      tags: [classes]
+      summary: Delete class
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── ATTENDANCE ──────────────────────────────────────────────────────────────
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - in: query
+          name: classId
+          schema:
+            type: integer
+        - in: query
+          name: studentId
+          schema:
+            type: integer
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: month
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance for a class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInput"
+      responses:
+        "201":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/stats:
+    get:
+      operationId: getAttendanceStats
+      tags: [attendance]
+      summary: Attendance statistics
+      parameters:
+        - in: query
+          name: classId
+          schema:
+            type: integer
+        - in: query
+          name: month
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceStats"
+
+  # ─── EXAMS ──────────────────────────────────────────────────────────────────
+  /exams:
+    get:
+      operationId: listExams
+      tags: [exams]
+      summary: List exams
+      parameters:
+        - in: query
+          name: classId
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [scheduled, ongoing, completed, cancelled]
+      responses:
+        "200":
+          description: List of exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exam"
+    post:
+      operationId: createExam
+      tags: [exams]
+      summary: Schedule an exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamInput"
+      responses:
+        "201":
+          description: Exam scheduled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+
+  /exams/{id}:
+    get:
+      operationId: getExam
+      tags: [exams]
+      summary: Get exam by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+    patch:
+      operationId: updateExam
+      tags: [exams]
+      summary: Update exam
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamUpdate"
+      responses:
+        "200":
+          description: Updated exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+    delete:
+      operationId: deleteExam
+      tags: [exams]
+      summary: Delete exam
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /exams/{id}/marks:
+    get:
+      operationId: listExamMarks
+      tags: [exams]
+      summary: List marks for an exam
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam marks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExamMark"
+    post:
+      operationId: enterExamMarks
+      tags: [exams]
+      summary: Enter marks for an exam
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarksInput"
+      responses:
+        "200":
+          description: Marks entered
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExamMark"
+
+  # ─── FEES ────────────────────────────────────────────────────────────────────
+  /fees:
+    get:
+      operationId: listFees
+      tags: [fees]
+      summary: List fee records
+      parameters:
+        - in: query
+          name: studentId
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, paid, overdue, waived]
+        - in: query
+          name: academicYear
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of fee records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeeRecord"
+    post:
+      operationId: createFee
+      tags: [fees]
+      summary: Create a fee record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeeInput"
+      responses:
+        "201":
+          description: Fee record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /fees/{id}:
+    get:
+      operationId: getFee
+      tags: [fees]
+      summary: Get fee record by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fee record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+    patch:
+      operationId: updateFee
+      tags: [fees]
+      summary: Update fee record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeeUpdate"
+      responses:
+        "200":
+          description: Updated fee record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /fees/{id}/pay:
+    post:
+      operationId: recordFeePayment
+      tags: [fees]
+      summary: Record a fee payment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "200":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeRecord"
+
+  /fees/stats:
+    get:
+      operationId: getFeeStats
+      tags: [fees]
+      summary: Fee collection statistics
+      responses:
+        "200":
+          description: Fee stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeStats"
+
+  # ─── ANNOUNCEMENTS ───────────────────────────────────────────────────────────
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List announcements
+      parameters:
+        - in: query
+          name: audience
+          schema:
+            type: string
+            enum: [all, students, teachers, parents, staff]
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    delete:
+      operationId: deleteAnnouncement
+      tags: [announcements]
+      summary: Delete announcement
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── TENANT ADMIN DASHBOARD ──────────────────────────────────────────────────
+  /dashboard/school:
+    get:
+      operationId: getSchoolDashboard
+      tags: [dashboard]
+      summary: School admin dashboard stats
+      responses:
+        "200":
+          description: School dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolDashboard"
+
+  /dashboard/attendance-trend:
+    get:
+      operationId: getAttendanceTrend
+      tags: [dashboard]
+      summary: Monthly attendance trend
+      responses:
+        "200":
+          description: Attendance trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /dashboard/fee-trend:
+    get:
+      operationId: getFeeTrend
+      tags: [dashboard]
+      summary: Monthly fee collection trend
+      responses:
+        "200":
+          description: Fee trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed
+      responses:
+        "200":
+          description: Recent activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1196,940 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── AUTH ──────────────────────────────────────────────────────────────────
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        tenantSlug:
+          type: ["string", "null"]
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, school_admin, teacher, student, parent]
+        tenantId:
+          type: ["integer", "null"]
+        tenantName:
+          type: ["string", "null"]
+        avatar:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, suspended]
+        createdAt:
+          type: string
+          format: date-time
+
+    UserInput:
+      type: object
+      required: [email, name, role, password]
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        role:
+          type: string
+          enum: [school_admin, teacher, student, parent]
+        password:
+          type: string
+        phone:
+          type: ["string", "null"]
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, suspended]
+        avatar:
+          type: ["string", "null"]
+
+    # ─── TENANTS ───────────────────────────────────────────────────────────────
+    Tenant:
+      type: object
+      required: [id, name, slug, status, planId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        domain:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, suspended, trial, cancelled]
+        planId:
+          type: integer
+        planName:
+          type: ["string", "null"]
+        adminEmail:
+          type: string
+        adminName:
+          type: string
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        logo:
+          type: ["string", "null"]
+        primaryColor:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        trialEndsAt:
+          type: ["string", "null"]
+
+    TenantList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tenant"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    TenantInput:
+      type: object
+      required: [name, slug, adminEmail, adminName, planId]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        domain:
+          type: ["string", "null"]
+        adminEmail:
+          type: string
+        adminName:
+          type: string
+        adminPassword:
+          type: string
+        planId:
+          type: integer
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+
+    TenantUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        domain:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, suspended, trial, cancelled]
+        planId:
+          type: integer
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        primaryColor:
+          type: ["string", "null"]
+
+    # ─── SUPER ADMIN STATS ─────────────────────────────────────────────────────
+    SuperAdminStats:
+      type: object
+      required: [totalTenants, activeTenants, trialTenants, suspendedTenants, totalStudents, totalTeachers, totalRevenue, mrr]
+      properties:
+        totalTenants:
+          type: integer
+        activeTenants:
+          type: integer
+        trialTenants:
+          type: integer
+        suspendedTenants:
+          type: integer
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalRevenue:
+          type: number
+        mrr:
+          type: number
+        newTenantsThisMonth:
+          type: integer
+
+    RevenueData:
+      type: object
+      required: [monthly, byPlan]
+      properties:
+        monthly:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        byPlan:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanRevenue"
+
+    PlanRevenue:
+      type: object
+      required: [plan, count, revenue]
+      properties:
+        plan:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: number
+
+    # ─── PLANS ─────────────────────────────────────────────────────────────────
+    SubscriptionPlan:
+      type: object
+      required: [id, name, price, billingCycle, maxStudents, maxTeachers]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        maxStudents:
+          type: integer
+        maxTeachers:
+          type: integer
+        maxStorage:
+          type: integer
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+
+    PlanInput:
+      type: object
+      required: [name, price, billingCycle, maxStudents, maxTeachers]
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        maxStudents:
+          type: integer
+        maxTeachers:
+          type: integer
+        maxStorage:
+          type: integer
+        features:
+          type: array
+          items:
+            type: string
+
+    PlanUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        maxStudents:
+          type: integer
+        maxTeachers:
+          type: integer
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+
+    # ─── STUDENTS ──────────────────────────────────────────────────────────────
+    Student:
+      type: object
+      required: [id, name, email, rollNumber, classId, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        rollNumber:
+          type: string
+        classId:
+          type: integer
+        className:
+          type: ["string", "null"]
+        parentName:
+          type: ["string", "null"]
+        parentEmail:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+          enum: [male, female, other, null]
+        address:
+          type: ["string", "null"]
+        avatar:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, alumni, transferred]
+        admissionDate:
+          type: ["string", "null"]
+        bloodGroup:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    StudentList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    StudentInput:
+      type: object
+      required: [name, email, rollNumber, classId]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        rollNumber:
+          type: string
+        classId:
+          type: integer
+        parentName:
+          type: ["string", "null"]
+        parentEmail:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        bloodGroup:
+          type: ["string", "null"]
+        admissionDate:
+          type: ["string", "null"]
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        classId:
+          type: integer
+        parentName:
+          type: ["string", "null"]
+        parentEmail:
+          type: ["string", "null"]
+        parentPhone:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, alumni, transferred]
+        address:
+          type: ["string", "null"]
+
+    StudentStats:
+      type: object
+      required: [total, active, inactive, newThisMonth, byClass]
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        inactive:
+          type: integer
+        newThisMonth:
+          type: integer
+        byClass:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassCount"
+
+    ClassCount:
+      type: object
+      required: [className, count]
+      properties:
+        className:
+          type: string
+        count:
+          type: integer
+
+    # ─── TEACHERS ──────────────────────────────────────────────────────────────
+    Teacher:
+      type: object
+      required: [id, name, email, employeeId, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        employeeId:
+          type: string
+        phone:
+          type: ["string", "null"]
+        subjects:
+          type: array
+          items:
+            type: string
+        qualification:
+          type: ["string", "null"]
+        experience:
+          type: ["integer", "null"]
+        salary:
+          type: ["number", "null"]
+        avatar:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        joinDate:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    TeacherInput:
+      type: object
+      required: [name, email, employeeId]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        employeeId:
+          type: string
+        phone:
+          type: ["string", "null"]
+        subjects:
+          type: array
+          items:
+            type: string
+        qualification:
+          type: ["string", "null"]
+        experience:
+          type: ["integer", "null"]
+        salary:
+          type: ["number", "null"]
+        joinDate:
+          type: ["string", "null"]
+
+    TeacherUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        subjects:
+          type: array
+          items:
+            type: string
+        qualification:
+          type: ["string", "null"]
+        salary:
+          type: ["number", "null"]
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+
+    # ─── CLASSES ───────────────────────────────────────────────────────────────
+    Class:
+      type: object
+      required: [id, name, section, academicYear]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        section:
+          type: string
+        academicYear:
+          type: string
+        teacherId:
+          type: ["integer", "null"]
+        teacherName:
+          type: ["string", "null"]
+        totalStudents:
+          type: integer
+        room:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+
+    ClassInput:
+      type: object
+      required: [name, section, academicYear]
+      properties:
+        name:
+          type: string
+        section:
+          type: string
+        academicYear:
+          type: string
+        teacherId:
+          type: ["integer", "null"]
+        room:
+          type: ["string", "null"]
+
+    ClassUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        section:
+          type: string
+        teacherId:
+          type: ["integer", "null"]
+        room:
+          type: ["string", "null"]
+
+    # ─── ATTENDANCE ────────────────────────────────────────────────────────────
+    AttendanceRecord:
+      type: object
+      required: [id, studentId, classId, date, status]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        classId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        remarks:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+
+    AttendanceInput:
+      type: object
+      required: [classId, date, records]
+      properties:
+        classId:
+          type: integer
+        date:
+          type: string
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceEntryItem"
+
+    AttendanceEntryItem:
+      type: object
+      required: [studentId, status]
+      properties:
+        studentId:
+          type: integer
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        remarks:
+          type: ["string", "null"]
+
+    AttendanceStats:
+      type: object
+      required: [totalDays, presentCount, absentCount, lateCount, attendanceRate]
+      properties:
+        totalDays:
+          type: integer
+        presentCount:
+          type: integer
+        absentCount:
+          type: integer
+        lateCount:
+          type: integer
+        attendanceRate:
+          type: number
+        byClass:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassAttendanceRate"
+
+    ClassAttendanceRate:
+      type: object
+      required: [className, rate]
+      properties:
+        className:
+          type: string
+        rate:
+          type: number
+
+    # ─── EXAMS ─────────────────────────────────────────────────────────────────
+    Exam:
+      type: object
+      required: [id, name, subject, classId, date, totalMarks, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: string
+        classId:
+          type: integer
+        className:
+          type: ["string", "null"]
+        date:
+          type: string
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        totalMarks:
+          type: integer
+        passingMarks:
+          type: integer
+        status:
+          type: string
+          enum: [scheduled, ongoing, completed, cancelled]
+        tenantId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    ExamInput:
+      type: object
+      required: [name, subject, classId, date, totalMarks]
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        classId:
+          type: integer
+        date:
+          type: string
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        totalMarks:
+          type: integer
+        passingMarks:
+          type: integer
+
+    ExamUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [scheduled, ongoing, completed, cancelled]
+
+    ExamMark:
+      type: object
+      required: [id, examId, studentId, marksObtained]
+      properties:
+        id:
+          type: integer
+        examId:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        marksObtained:
+          type: number
+        grade:
+          type: ["string", "null"]
+        remarks:
+          type: ["string", "null"]
+
+    MarksInput:
+      type: object
+      required: [marks]
+      properties:
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarkEntryItem"
+
+    MarkEntryItem:
+      type: object
+      required: [studentId, marksObtained]
+      properties:
+        studentId:
+          type: integer
+        marksObtained:
+          type: number
+        remarks:
+          type: ["string", "null"]
+
+    # ─── FEES ──────────────────────────────────────────────────────────────────
+    FeeRecord:
+      type: object
+      required: [id, studentId, amount, dueDate, status, feeType]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        paidAmount:
+          type: number
+        dueDate:
+          type: string
+        paidDate:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, paid, overdue, waived]
+        feeType:
+          type: string
+        academicYear:
+          type: string
+        term:
+          type: ["string", "null"]
+        transactionId:
+          type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    FeeInput:
+      type: object
+      required: [studentId, amount, dueDate, feeType, academicYear]
+      properties:
+        studentId:
+          type: integer
+        amount:
+          type: number
+        dueDate:
+          type: string
+        feeType:
+          type: string
+        academicYear:
+          type: string
+        term:
+          type: ["string", "null"]
+        discount:
+          type: ["number", "null"]
+
+    FeeUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, paid, overdue, waived]
+
+    PaymentInput:
+      type: object
+      required: [amount, paymentMethod]
+      properties:
+        amount:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [cash, bank_transfer, online, cheque]
+        transactionId:
+          type: ["string", "null"]
+        paidDate:
+          type: ["string", "null"]
+
+    FeeStats:
+      type: object
+      required: [totalCollected, totalPending, totalOverdue, collectionRate]
+      properties:
+        totalCollected:
+          type: number
+        totalPending:
+          type: number
+        totalOverdue:
+          type: number
+        collectionRate:
+          type: number
+        overdueCount:
+          type: integer
+        collectedThisMonth:
+          type: number
+
+    # ─── ANNOUNCEMENTS ─────────────────────────────────────────────────────────
+    Announcement:
+      type: object
+      required: [id, title, content, audience, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        audience:
+          type: string
+          enum: [all, students, teachers, parents, staff]
+        authorName:
+          type: string
+        isPinned:
+          type: boolean
+        tenantId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    AnnouncementInput:
+      type: object
+      required: [title, content, audience]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        audience:
+          type: string
+          enum: [all, students, teachers, parents, staff]
+        isPinned:
+          type: boolean
+
+    # ─── DASHBOARD ─────────────────────────────────────────────────────────────
+    SchoolDashboard:
+      type: object
+      required: [totalStudents, totalTeachers, totalClasses, attendanceToday, feesCollected, feesPending, upcomingExams, announcements]
+      properties:
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalClasses:
+          type: integer
+        attendanceToday:
+          type: number
+        feesCollected:
+          type: number
+        feesPending:
+          type: number
+        upcomingExams:
+          type: integer
+        announcements:
+          type: integer
+        newStudentsThisMonth:
+          type: integer
+        overdueFeesCount:
+          type: integer
+
+    TrendPoint:
+      type: object
+      required: [month, value]
+      properties:
+        month:
+          type: string
+        value:
+          type: number
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        actor:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time

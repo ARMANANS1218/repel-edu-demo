@@ -1,0 +1,515 @@
+Create a production-grade, enterprise-level Multi-Tenant School ERP SaaS Platform named EduSphere ERP using the following technology stack and architecture.
+
+🏗️ Core Technology Stack
+Frontend
+Next.js (latest App Router)
+React
+TypeScript
+Tailwind CSS
+Shadcn UI
+Framer Motion
+TanStack Query
+Zustand
+React Hook Form
+Zod
+Recharts
+Tiptap
+Socket.IO
+PWA support
+Backend
+Node.js
+Express.js
+MongoDB
+Mongoose
+Redis for caching, sessions, queues, and rate limiting
+BullMQ
+JWT
+Passport.js
+Node Cron
+Storage & Media
+Cloudinary for image and document storage
+Amazon Web Services Amazon S3 (optional)
+Notifications
+Twilio
+Razorpay
+Stripe
+SendGrid
+Firebase for push notifications
+WhatsApp Business integration
+Security & Monitoring
+Helmet
+Rate Limiting
+Audit Logs
+Sentry
+PostHog
+Deployment
+Docker
+Kubernetes (optional)
+Vercel
+Railway or Render
+GitHub Actions
+🏢 SaaS Multi-Tenant Architecture
+Build a true multi-tenant system where:
+
+One global Super Admin Portal manages all schools.
+
+Each school is a separate Tenant.
+
+Each tenant has isolated data.
+
+Tenants are accessed via:
+
+Subdomains: school1.edusphere.com
+Custom domains: erp.schoolname.com
+Shared application codebase.
+
+Tenant-aware middleware.
+
+Database indexing by tenantId.
+
+Optional database-per-tenant support.
+
+👑 Super Admin Platform
+The Super Admin can:
+
+Create, suspend, and delete tenants
+
+Assign subscription plans
+
+Enable/disable modules per tenant
+
+Set limits:
+
+Maximum students
+Maximum teachers
+Maximum classes
+Maximum branches
+Maximum storage
+Maximum SMS/Emails
+Monitor usage and billing
+
+View tenant analytics
+
+Reset passwords
+
+Impersonate tenant admins securely
+
+Manage global settings
+
+Manage support tickets
+
+View audit logs
+
+Configure themes and branding
+
+Manage feature flags
+
+💳 SaaS Subscription & Billing
+Plans:
+
+Free Trial
+Basic
+Standard
+Premium
+Enterprise
+Features:
+
+Monthly/Yearly billing
+Coupons and discounts
+Auto-renewal
+GST invoices
+Payment gateway integration
+Usage-based billing
+Plan upgrade/downgrade
+Trial expiration automation
+🏫 Tenant (School) Administration
+Each tenant has:
+
+School Admin
+Custom roles
+Branch management
+Academic setup
+Branding (logo, colors)
+Domain settings
+Notification settings
+Payment settings
+🔐 Dynamic Role-Based Access Control (RBAC + ACL)
+Build a fully dynamic permission system.
+
+Role Management
+Create unlimited custom roles
+Clone roles
+Assign users to roles
+Permission Model
+Module-level permissions
+
+Action permissions:
+
+Create
+Read
+Update
+Delete
+Export
+Approve
+Print
+Manage
+Field-level permissions (optional)
+
+Branch-level restrictions
+
+UI
+Toggle-based permission matrix
+“Select All”
+“Read Only”
+Permission inheritance
+🧩 Complete ERP Modules
+Academic Management
+Academic years
+Terms and semesters
+Courses
+Classes and sections
+Subjects
+Timetable
+Lesson planning
+Curriculum mapping
+Student Management
+Admissions
+Online applications
+Student profiles
+Documents
+Transfers
+Promotions
+Certificates
+Alumni
+Teacher & Staff Management
+Employee records
+Contracts
+Payroll
+Leave
+Performance reviews
+Appraisals
+Attendance Management
+Student attendance
+Staff attendance
+RFID/Biometric integration
+Late arrival tracking
+Absence alerts
+Examination Management
+Exam schedules
+Marks entry
+Grading systems
+Report cards
+GPA/CGPA
+Rankings
+Homework & Assignments
+Assignment creation
+Submission tracking
+Online uploads
+Auto reminders
+Fees Management
+Fee structures
+Installments
+Discounts
+Scholarships
+Fine calculations
+Online payments
+Receipts
+Accounting & Finance
+Chart of accounts
+Income/Expense
+Journal entries
+Balance sheet
+Profit and loss
+Bank reconciliation
+Library Management
+Books
+ISBN tracking
+Barcode support
+Issue/return
+Fines
+Transport Management
+Routes
+Vehicles
+Drivers
+GPS integration
+Student route mapping
+Hostel Management
+Rooms
+Beds
+Occupancy
+Hostel fees
+Visitor logs
+Inventory Management
+Stock
+Purchase orders
+Vendors
+Asset management
+Procurement
+RFQs
+Purchase approvals
+Goods received notes
+Parent Portal
+Progress
+Attendance
+Fees
+Communication
+Student Portal
+Dashboard
+Timetable
+Homework
+Results
+Certificates
+Teacher Portal
+Attendance
+Homework
+Marks
+Lesson plans
+Learning Management System (LMS)
+Video lessons
+Quizzes
+Course materials
+Discussion forums
+Communication Center
+SMS
+Email
+Push notifications
+WhatsApp
+Circulars
+Discipline Management
+Incidents
+Detentions
+Behavior reports
+Medical & Health Records
+Vaccinations
+Health notes
+Clinic visits
+Events Management
+School events
+Calendars
+Registrations
+Visitor Management
+Gate passes
+Visitor logs
+Security checks
+ID Card Generator
+Student/staff cards
+QR codes
+Certificate Generator
+Dynamic templates
+PDF export
+Survey & Feedback
+Forms
+Polls
+Satisfaction analysis
+Support Desk
+Tickets
+Internal notes
+SLA tracking
+HR Management
+Recruitment
+Onboarding
+Documents
+Payroll
+Salary structures
+Payslips
+Tax calculations
+CRM for Admissions
+Leads
+Follow-ups
+Conversion pipeline
+Alumni Management
+Directory
+Donations
+Networking
+Mobile App APIs
+Android/iOS ready
+📊 Dashboards
+Super Admin Dashboard
+MRR/ARR
+Active tenants
+Revenue analytics
+Server health
+Plan usage
+Tenant Admin Dashboard
+Total students
+Fees due
+Attendance trends
+Exam results
+Notifications
+Teacher Dashboard
+Classes today
+Pending tasks
+Parent Dashboard
+Child summary
+Student Dashboard
+Homework and progress
+⚡ Real-Time Features
+Live notifications
+Attendance updates
+Fee payment confirmations
+Chat
+Presence indicators
+Activity feeds
+Use Socket.IO and Redis pub/sub.
+
+🚀 Performance Optimization
+Redis caching
+CDN assets
+Lazy loading
+Code splitting
+Virtualized tables
+Background queues
+Image optimization
+Database indexing
+Aggregation pipelines
+🎨 UI/UX Requirements
+Premium enterprise design
+Responsive desktop/tablet/mobile
+Light/Dark mode
+Multiple themes
+RTL support
+Accessibility (WCAG)
+Skeleton loaders
+Toast notifications
+Command palette
+Global search
+Theme Architecture
+Create one centralized theme file using CSS variables:
+
+Colors
+Typography
+Radius
+Shadows
+Themes:
+
+Default
+Blue
+Emerald
+Purple
+Rose
+Dark Corporate
+📁 Suggested Monorepo Structure
+apps/web – Next.js frontend
+apps/api – Express backend
+packages/ui
+packages/types
+packages/config
+packages/utils
+Use Turborepo.
+
+🗄️ Database Design
+Collections include:
+
+tenants
+subscriptionPlans
+users
+roles
+permissions
+students
+parents
+teachers
+staff
+attendance
+exams
+marks
+fees
+invoices
+payments
+classes
+sections
+subjects
+transport
+hostel
+library
+inventory
+notifications
+auditLogs
+supportTickets
+featureFlags
+All tenant-specific collections include:
+
+tenantId
+timestamps
+soft delete fields
+🔎 Search
+Use MongoDB Atlas Search for global search.
+
+📄 Reporting
+PDF export
+Excel export
+Scheduled reports
+Email delivery
+Custom report builder
+🌐 Localization
+Multi-language support
+Time zone support
+Currency support
+Regional formatting
+📱 Mobile & PWA
+Offline support
+Installable app
+Push notifications
+Camera uploads
+🧪 Testing
+Jest
+Playwright
+Supertest
+📈 DevOps
+Dockerized services
+CI/CD pipelines
+Automated backups
+Health checks
+Log aggregation
+Rollback support
+📚 Documentation
+Generate:
+
+API documentation
+Architecture diagrams
+ER diagrams
+Setup guides
+Deployment guides
+User manuals
+🤖 AI Features (Optional)
+Attendance prediction
+Fee default prediction
+Chatbot support
+Student performance insights
+🛠️ Deliverables
+Generate the complete application with:
+
+Frontend and backend
+Database schemas
+APIs
+Authentication
+Authorization
+Reusable UI components
+Seed data
+Docker setup
+CI/CD
+Documentation
+Production deployment configuration
+🎯 Final Goal
+Build a world-class, enterprise-grade, highly scalable Multi-Tenant School ERP SaaS platform comparable to products like PowerSchool, Blackbaud, and Fedena, with:
+
+Unlimited tenants
+Unlimited custom roles
+Dynamic module toggles
+Subscription plans
+Real-time functionality
+Exceptional performance
+Beautiful professional UI
+Secure enterprise architecture
+Mobile-ready PWA
+Easy theme customization
+Use a simple two-application architecture:
+backend: Contains the complete server-side application built with Express.js, Node.js, TypeScript, MongoDB, Mongoose, Redis, BullMQ, Socket.IO, authentication, authorization, multi-tenant logic, APIs, caching, background jobs, notifications, and all business logic.
+frontend: Contains the complete client-side application built with Next.js, React, TypeScript, Tailwind CSS, Shadcn UI, dashboards, forms, tables, charts, theme management, authentication pages, and all user interfaces for every ERP module.
+Mandatory Requirement
+
+The project must strictly use only these two top-level applications:
+
+backend for all server-side code.
+frontend for all client-side code.
+
+All backend functionality must remain inside the backend application, and all UI/frontend functionality must remain inside the frontend application. Both applications should be fully integrated and runnable together as a single production-ready SaaS platform.
